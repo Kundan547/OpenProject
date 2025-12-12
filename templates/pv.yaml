@@ -1,0 +1,22 @@
+{{- if .Values.pv.enabled }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.pv.name | default (include "custom-openproject.fullname" .) }}
+  labels:
+    {{ include "custom-openproject.labels" . | nindent 4 }}
+spec:
+  capacity:
+    storage: {{ .Values.pv.size }}
+  accessModes:
+    {{- toYaml .Values.persistence.accessModes | indent 4 }}
+  persistentVolumeReclaimPolicy: Retain
+  {{- if .Values.pv.hostPath }}
+  hostPath:
+    path: {{ .Values.pv.hostPath }}
+    type: DirectoryOrCreate
+  {{- end }}
+  {{- if .Values.pv.storageClass }}
+  storageClassName: {{ .Values.pv.storageClass }}
+  {{- end }}
+{{- end }}

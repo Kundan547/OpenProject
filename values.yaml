@@ -1,0 +1,139 @@
+# Default values for custom-openproject
+# All settings are configurable from this single file.
+
+replicaCount: 1
+
+image:
+  repository: openproject/community
+  tag: "13.4.1"
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30080
+  annotations: {}
+  labels: {}
+
+ingress:
+  enabled: false
+  annotations: {}
+  hosts:
+    - host: localhost
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+
+externalPostgres:
+  enabled: true
+  host: postgres.default.svc.cluster.local
+  port: 5432
+  sslmode: disable
+  useExistingSecret: true
+  existingSecret:
+    name: existing-postgres-secret
+    usernameKey: POSTGRES_USER
+    passwordKey: POSTGRES_PASSWORD
+    databaseKey: POSTGRES_DB
+    secretKeyBaseKey: SECRET_KEY_BASE
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 8Gi
+  mountPath: /var/openproject/assets
+
+pv:
+  enabled: false
+  name: ""
+  hostPath: 
+  storageClass: ""
+  size: 8Gi
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+nodeSelector: {}
+
+tolerations: []
+affinity: {}
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 0
+    maxSurge: 1
+
+probes:
+  liveness:
+    enabled: true
+    path: /
+    port: 8080
+    initialDelaySeconds: 180
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 6
+    successThreshold: 1
+  readiness:
+    enabled: true
+    path: /
+    port: 8080
+    initialDelaySeconds: 60
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 6
+    successThreshold: 1
+
+extraVolumes: []
+extraVolumeMounts: []
+
+env:
+  existing:
+    - name: OPENPROJECT_HOST__NAME
+      value: "localhost:30080"
+    - name: OPENPROJECT_HTTPS
+      value: "false"
+    - name: DATABASE_URL
+      valueFrom:
+        secretKeyRef:
+          name: existing-postgres-secret
+          key: DATABASE_URL
+
+configMap:
+  enabled: false
+  data: {}
+
+secret:
+  enabled: false
+  stringData: {}
+
+volumes: []
+volumeMounts: []
+
+podAnnotations: {}
+podLabels: {}
+
+serviceAccount:
+  create: false
+  name: ""
+
+containerPort: 8080
+
+securityContext: {}
+containerSecurityContext: {}
+
+extraArgs: []
+

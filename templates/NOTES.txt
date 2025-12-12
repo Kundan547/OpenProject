@@ -1,0 +1,32 @@
+1. Get the application URL:
+
+  The chart exposes OpenProject on a NodePort service. If you specified a nodePort in values.yaml, use it like:
+
+  - http://localhost:{{ .Values.service.nodePort }}
+
+  If you didn't set a nodePort (NodePort was left to be auto-assigned):
+
+  - Run: kubectl get svc -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }}
+  - Look for the port mapping to find the nodePort and then open http://localhost:<nodePort>
+
+2. External Postgres configuration
+
+  This chart is configured to use an external PostgreSQL instance via `externalPostgres` settings in values.yaml.
+
+  Default setup uses your existing secret `existing-postgres-secret` with keys:
+  - POSTGRES_USER
+  - POSTGRES_PASSWORD
+  - POSTGRES_DB
+
+  The database credentials are sourced from the existing secret's configured keys (usernameKey, passwordKey, databaseKey).
+
+  For custom external Postgres setup:
+  - Set `externalPostgres.useExistingSecret: false` in values.yaml
+  - Provide `externalPostgres.user`, `externalPostgres.password`, `externalPostgres.database`
+  - The chart will create a new secret with your credentials
+
+3. Login and First Steps:
+
+  - Default admin user: admin / admin (check OpenProject documentation)
+  - After first login, change the default password
+  - Configure your workspace in OpenProject settings

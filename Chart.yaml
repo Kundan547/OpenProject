@@ -1,0 +1,6 @@
+apiVersion: v2
+name: custom-openproject
+description: A production-ready, configurable OpenProject Helm chart for local testing (NodePort, external Postgres)
+type: application
+version: 0.1.0
+appVersion: "11.4.0"

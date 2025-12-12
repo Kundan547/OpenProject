@@ -1,0 +1,12 @@
+{{- if .Values.configMap.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "custom-openproject.fullname" . }}-config
+  labels:
+    {{ include "custom-openproject.labels" . | nindent 4 }}
+data:
+  {{- if .Values.configMap.data }}
+  {{ toYaml .Values.configMap.data | indent 2 }}
+  {{- end }}
+{{- end }}
